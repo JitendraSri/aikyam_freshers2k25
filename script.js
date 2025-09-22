@@ -7,20 +7,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const certificateResult = document.getElementById('certificateResult');
     const notRegisteredMessage = document.getElementById('notRegisteredMessage');
     
-    // Check if canvas is supported
-    if (!canvas || !canvas.getContext) {
-        console.error('Canvas is not supported in this browser');
-        return;
-    }
-    
-    const ctx = canvas.getContext('2d');
-    if (!ctx) {
-        console.error('Could not get 2D context');
-        return;
-    }
+    // Canvas and context are only required on the certificate page.
+    // Do NOT early return if canvas is missing; we still handle redirects from index.html
+    const ctx = canvas && canvas.getContext ? canvas.getContext('2d') : null;
     
 // --- STUDENT DATA SORTED BY ROLL NUMBER ---
-const studentsData = {
+// Lazy initializer to avoid heavy object allocation on pages that don't need it immediately
+function getStudentsData() {
+    if (window.__studentsData) return window.__studentsData;
+    window.__studentsData = {
     "008/CAI/2025": "MANDALAPU DEEPAK SAI",
     "010/CAI/2025": "JAVVADI HEMA HASINI NAGA DURGA",
             "014/CAI/2025": "RUDRAPAKA TANMAYA NAGA KRISHNA DATTA UMA MAHESH",
@@ -469,49 +464,63 @@ const studentsData = {
     "077/CSD/2025": "MAKUPALLI APPANNA",
     "079/CSD/2025": "KASA ROHITH VISWA NAGENDRA",
     "24A81A4459": "TAMMIREDDI AKSHAJ"
-};
+    };
+    return window.__studentsData;
+}
 // -------------------------------------------------------------
 // ...existing code...
 // -------------------------------------------------------------
 
-    // Load the certificate template
-    const certificateTemplate = new Image();
-    certificateTemplate.crossOrigin = 'anonymous'; // Handle CORS if needed
-    
-    certificateTemplate.onerror = () => {
-        console.error('Error loading certificate template image');
-        alert('Error: Could not load the certificate template. Please make sure the image file exists.');
-    };
-    
-    certificateTemplate.src = 'Freshers_2k25.png'; // Make sure this matches your image filename
+    // Load the certificate template (only if canvas exists on this page)
+    const certificateTemplate = canvas ? new Image() : null;
+    if (certificateTemplate) {
+        certificateTemplate.crossOrigin = 'anonymous'; // Handle CORS if needed
+        certificateTemplate.onerror = () => {
+            console.error('Error loading certificate template image');
+            alert('Error: Could not load the certificate template. Please make sure the image file exists.');
+        };
+        certificateTemplate.src = 'Freshers_2k25.png'; // Make sure this matches your image filename
+    }
 
-    // Handle form submission
-    form.addEventListener('submit', (e) => {
-        e.preventDefault();
-        
-        const rollNo = rollNoInput.value.trim().toUpperCase();
-        const name = studentsData[rollNo];
-        
-        // Reset display states
-        certificateResult.style.display = 'none';
-        notRegisteredMessage.style.display = 'none';
-        downloadLink.style.display = 'none';
-
-        if (name) {
-            // Clear canvas and draw the template
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
+    // Handle form submission (works on both index.html and certificate.html)
+    if (form) {
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
             
-            // Make sure the image is loaded
-            if (certificateTemplate.complete && certificateTemplate.naturalWidth !== 0) {
-                drawCertificate(name);
+            const rollNo = rollNoInput.value.trim().toUpperCase();
+            const name = getStudentsData()[rollNo];
+            
+            // Reset display states if these elements exist
+            if (certificateResult) certificateResult.style.display = 'none';
+            if (notRegisteredMessage) notRegisteredMessage.style.display = 'none';
+            if (downloadLink) downloadLink.style.display = 'none';
+
+            if (name) {
+                // If canvas exists on this page, draw certificate here (certificate.html)
+                if (canvas && ctx && certificateTemplate) {
+                    // Clear canvas and draw the template
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    
+                    // Make sure the image is loaded
+                    if (certificateTemplate.complete && certificateTemplate.naturalWidth !== 0) {
+                        drawCertificate(name);
+                    } else {
+                        certificateTemplate.onload = () => drawCertificate(name);
+                    }
+                } else {
+                    // If no canvas (index.html), redirect to certificate page with rollNo in the same tab
+                    window.open(`certificate.html?rollNo=${encodeURIComponent(rollNo)}`, '_self');
+                }
             } else {
-                certificateTemplate.onload = () => drawCertificate(name);
+                // Show not registered message (if available) or fallback alert
+                if (notRegisteredMessage) {
+                    notRegisteredMessage.style.display = 'block';
+                } else {
+                    alert('You are not registered for the Freshers’ Party. Please check your details and try again.');
+                }
             }
-        } else {
-            // Show not registered message
-            notRegisteredMessage.style.display = 'block';
-        }
-    });
+        });
+    }
     
     // Function to split long names into multiple lines
     function splitNameIntoLines(name, maxLength) {
@@ -534,6 +543,7 @@ const studentsData = {
 
     // Function to draw the certificate with the student's name
     function drawCertificate(name) {
+        if (!canvas || !ctx || !certificateTemplate) return;
         // Set canvas dimensions to match the image
         canvas.width = certificateTemplate.width;
         canvas.height = certificateTemplate.height;
@@ -568,11 +578,34 @@ const studentsData = {
         
         // Prepare download link
         const dataURL = canvas.toDataURL('image/png');
-        downloadLink.href = dataURL;
-        downloadLink.download = `Freshers_2k25_${name.replace(/\s+/g, '_')}.png`;
+        if (downloadLink) {
+            downloadLink.href = dataURL;
+            downloadLink.download = `Freshers_2k25_${name.replace(/\s+/g, '_')}.png`;
+        }
         
         // Show the result and download button
-        certificateResult.style.display = 'block';
-        downloadLink.style.display = 'inline-block';
+        if (certificateResult) certificateResult.style.display = 'block';
+        if (downloadLink) downloadLink.style.display = 'inline-block';
+    }
+
+    // If we are on certificate.html and rollNo is provided in URL, auto-generate
+    if (canvas) {
+        const params = new URLSearchParams(window.location.search);
+        const rollFromUrl = params.get('rollNo');
+        if (rollFromUrl) {
+            const rollTrimmed = rollFromUrl.trim().toUpperCase();
+            const nameFromUrl = getStudentsData()[rollTrimmed];
+            if (nameFromUrl) {
+                if (certificateTemplate.complete && certificateTemplate.naturalWidth !== 0) {
+                    drawCertificate(nameFromUrl);
+                } else {
+                    certificateTemplate.onload = () => drawCertificate(nameFromUrl);
+                }
+                // Pre-fill the input if present
+                if (rollNoInput) rollNoInput.value = rollTrimmed;
+            } else {
+                if (notRegisteredMessage) notRegisteredMessage.style.display = 'block';
+            }
+        }
     }
 });

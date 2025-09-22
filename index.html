@@ -13,6 +13,17 @@
     <!-- Preconnect to external domains -->
     <link rel="preconnect" href="https://images.unsplash.com">
     <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <!-- Preconnects for Google Fonts (used on certificate page) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- Preload certificate image so it is ready when navigating -->
+    <link rel="preload" href="Freshers_2k25.png" as="image">
+    <!-- Prefetch certificate page to speed up navigation after form submit -->
+    <link rel="prefetch" href="certificate.html" as="document">
+    <link href="https://fonts.googleapis.com/css2?family=Lobster&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bangers&display=swap" rel="stylesheet">
+
+
 </head>
 <body>
 
@@ -20,29 +31,32 @@
         <div class="row justify-content-center">
             <div class="col-lg-8 col-md-10 col-sm-12">
                 <div class="card shadow-lg p-4">
-                    <h1 class="card-title text-center mb-4">FRESHERS’ PARTY 2025</h1>
-                    <h3 class="card-title text-center mb-4">Organized by Department of AIML & AIKYAM Club</h3>
+                    <h3 class="card-title text-center mb-4" style="font-family: 'Lobster', cursive;">
+                        Freshers' Party 2k25
+                    </h3>     
+                    <!-- Responsive centered video with max width -->
+                    <div class="d-flex justify-content-center mb-3">
+                        <div class="ratio ratio-16x9" style="max-width: 640px; width: 100%;">
+                            <video class="w-100 rounded shadow-sm" controls playsinline preload="metadata" poster="Freshers_2k25.png">
+                                <source src="Freshers_video_2k24.mp4" type="video/mp4">
+                                Your browser does not support the video tag.
+                            </video>
+                        </div>
+                    </div>
+                                  
+                    <h3 class="card-title text-center mb-4" style="font-family: 'Arial', sans-serif;">Organized by Department of AIML & AIKYAM</h3>
                     <p class="text-center lead">Download your invitation card from here</p>
                     
                     <form id="certificateForm" class="mb-4">
                         <div class="mb-3">
-                            <input type="text" id="rollNo" class="form-control" placeholder="Enter Roll Number" required>
+                            <input type="text" id="rollNo" class="form-control" placeholder="Enter Admission Number" required>
                         </div>
                         <div class="d-grid gap-2">
                             <button class="btn btn-primary" type="submit">Join the party</button>
                         </div>
                     </form>
 
-                    <div id="certificateResult" class="text-center" style="display: none;">
-                        <canvas id="certificateCanvas" class="img-fluid border rounded shadow-sm"></canvas>
-                        <a id="downloadLink" class="btn btn-success mt-3" style="display: none;">Click to Download</a>
-                    </div>
                     
-                    
-<div id="notRegisteredMessage" class="btn btn-warning" style="display: none;">
-    You are not registered for the Freshers’ Party. Please check your details and try again.
-</div>
-
                     
                 
     </div>
@@ -51,5 +65,10 @@
     <!-- Defer non-critical JavaScript -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
     <script src="script.js" defer></script>
+
+    <!-- Footer -->
+    <footer class="text-center py-3 mt-4">
+        <small class="text-muted">ALL RIGHTS RESERVED AIML &amp; AIKYAM</small>
+    </footer>
 </body>
 </html>
