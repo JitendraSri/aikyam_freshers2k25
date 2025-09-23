@@ -10,6 +10,28 @@
     }
 }
 
+/* Layout sizing moved from inline (no visual change) */
+.countdown-container {
+    max-width: 640px;
+    width: 100%;
+    margin: 0 auto;
+}
+
+/* Reduce paint scope without changing visuals */
+.card,
+.events-slider {
+    contain: layout paint; /* isolate layout/paint work */
+}
+
+/* Hooks to pause animations when needed (no change by default) */
+body.paused-anims .events-track,
+body.paused-anims .timer-box {
+    animation-play-state: paused !important;
+}
+
+.events-slider.paused .events-track {
+    animation-play-state: paused;
+}
 @keyframes floating-emojis {
     0% { 
         transform: translate(-50%, -50%) rotate(0deg) scale(1);
@@ -463,4 +485,223 @@ body::after {
     box-shadow: 
         0 0 0 3px rgba(59, 130, 246, 0.3),
         0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+/* Countdown Timer Styles with Blinking Eyes Effect */
+@keyframes blinkBox {
+    0% { transform: scaleY(1); }
+    90% { transform: scaleY(1); }
+    95% { transform: scaleY(0.1); }
+    100% { transform: scaleY(1); }
+}
+
+.countdown-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(12px);
+    border: 2px solid rgba(223, 198, 82, 0.4);
+    border-radius: 16px;
+    box-shadow: 0 0 20px rgba(223, 198, 82, 0.2), 0 8px 32px rgba(0, 0, 0, 0.5);
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;           /* no scrollbars */
+    will-change: auto;
+}
+
+.countdown-timer {
+    display: flex;
+    gap: 0.75rem;               /* tighter spacing */
+    margin-bottom: 1rem;
+    flex-wrap: nowrap;          /* keep on the same line */
+    justify-content: center;
+    align-items: center;
+}
+
+.timer-box {
+    background: rgba(223, 198, 82, 0.1);
+    border: 2px solid rgba(223, 198, 82, 0.6);
+    border-radius: 12px;
+    width: 90px;               /* smaller equal width */
+    height: 90px;              /* smaller equal height */
+    flex-shrink: 0;
+    display: flex;             /* Center contents */
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    position: relative;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 4px 15px rgba(223, 198, 82, 0.2);
+    transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+    animation: blinkBox 4s infinite;
+    transform-origin: center;
+    will-change: transform;
+    backface-visibility: hidden;
+    perspective: 1000px;
+}
+
+.timer-box:hover {
+    transform: translateY(-5px) scale(1.05);
+    box-shadow: 0 8px 25px rgba(223, 198, 82, 0.4);
+    border-color: rgba(223, 198, 82, 0.8);
+}
+
+.timer-number {
+    font-size: 1.6rem;          /* smaller number text */
+    font-weight: 800;
+    color: #dfc652;
+    line-height: 1;
+    text-shadow: 0 0 10px rgba(223, 198, 82, 0.5);
+    margin-bottom: 0.3rem;
+    white-space: nowrap;
+}
+
+.timer-label {
+    font-size: 0.75rem;         /* smaller label text */
+    font-weight: 600;
+    color: #c9b048;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.countdown-title {
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: #dfc652;
+    text-align: center;
+    text-shadow: 0 0 10px rgba(223, 198, 82, 0.3);
+    letter-spacing: 0.5px;
+    margin-top: 0.5rem;
+}
+
+/* Events Slider (marquee-style) */
+.events-slider {
+    width: 100%;
+    overflow: hidden;
+    position: relative;
+    background: rgba(0, 0, 0, 0.55);
+    border: 1px solid rgba(223, 198, 82, 0.35);
+    border-radius: 12px;
+    padding: 0.5rem 0; /* vertical breathing room */
+    margin-top: 0.75rem;
+    box-shadow: 0 8px 18px rgba(0,0,0,0.25), inset 0 0 10px rgba(223,198,82,0.08);
+    backdrop-filter: blur(8px);
+}
+
+/* Edge fades */
+.events-slider::before,
+.events-slider::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    width: 40px;
+    height: 100%;
+    z-index: 2;
+    pointer-events: none;
+}
+.events-slider::before {
+    left: 0;
+    background: linear-gradient(to right, rgba(0,0,0,0.9), rgba(0,0,0,0));
+}
+.events-slider::after {
+    right: 0;
+    background: linear-gradient(to left, rgba(0,0,0,0.9), rgba(0,0,0,0));
+}
+
+.events-track {
+    display: inline-flex;           /* size to content for seamless loop */
+    align-items: center;
+    gap: 2rem;
+    animation: events-scroll 20s linear infinite; /* user-defined speed */
+    will-change: transform;
+    backface-visibility: hidden;    /* reduce paint jitter */
+}
+
+.events-slider:hover .events-track {
+    animation-play-state: paused; /* allow user to read comfortably */
+}
+
+.event-item {
+    color: #dfc652;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    white-space: nowrap;
+    text-shadow: 0 0 8px rgba(223, 198, 82, 0.35);
+    padding: 0.25rem 0.5rem;
+    border-radius: 6px;
+}
+
+@keyframes events-scroll {
+    0% { transform: translate3d(0, 0, 0); }
+    100% { transform: translate3d(-50%, 0, 0); }
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+    .events-track { animation: none; }
+}
+
+/* Responsive tweaks for events slider */
+@media (max-width: 768px) {
+    .events-track { gap: 1.25rem; animation-duration: 20s; }
+    .event-item { font-size: 0.95rem; }
+}
+
+@media (max-width: 480px) {
+    .events-track { gap: 1rem; animation-duration: 22s; }
+    .event-item { font-size: 0.9rem; }
+}
+
+/* Responsive countdown timer */
+@media (max-width: 768px) {
+    .countdown-container {
+        padding: 1.5rem 1rem;
+        aspect-ratio: auto; /* allow height to adapt */
+    }
+    
+    .countdown-timer {
+        gap: 0.5rem;        /* tighter spacing to fit in one line */
+        flex-wrap: nowrap;  /* keep boxes on one line */
+    }
+    
+    .timer-box {
+        width: 80px;        /* shrink boxes to fit */
+        height: 80px;
+    }
+    
+    .timer-number {
+        font-size: 1.4rem;
+    }
+    
+    .timer-label {
+        font-size: 0.7rem;
+    }
+    
+    .countdown-title {
+        font-size: 1.1rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .countdown-timer { gap: 0.4rem; flex-wrap: nowrap; }
+    
+    .timer-box {
+        width: 70px;
+        height: 70px;
+    }
+    
+    .timer-number {
+        font-size: 1.2rem;
+    }
+    
+    .timer-label {
+        font-size: 0.6rem;
+    }
+    
+    .countdown-title {
+        font-size: 1rem;
+    }
 }
